@@ -304,7 +304,7 @@
     },
     {
       subject: "صوتج وبصماتج وضحكتج",
-      text: "وجودج وحده وصوتج وسوالفج الي شكد ما تشوفيه تافهه وشكد تشويه عاديه اني اشوفه احلى كلام واذكري دائمًا احب اكون مستمع لكلامج مهما كان خاصه اذا بصمات بويه😋😋😋😋😋  وجودج والله يشفيني وهيج والله تنجعصين تخبلينننن صدك تخبليننننن"
+      text: "وجودج وحده وصوتج وسوالفج الي شكد ما تشوفيه تافهه وشكد تشويه عاديه اني اشوفه احلى كلام واذكري دائمًا احب اكون مستمع لكلامج مهما كان خاصه اذا بصمات بويه😋😋😋😋😋  وجودج والله يشفيني وهيج والله تنجعصين تخبلينننن صدك تخبلينننن"
     },
     {
       subject: "المجرة اللي التفت حولها",
@@ -480,7 +480,12 @@
     "الزر ينحاش بس قلبي ثابت يمج 😂❤️"
   ];
 
-  const state = { step: "cover", noAttempts: 0, slideIndex: 0, muted: false };
+  const READY_TEASE_MESSAGES = [
+    "خذي راحتج، أنا منتظر جاهزيتج يا حلوة 💕",
+    "من تصيرين جاهزة دوسي إي وخلينا نكمل 😉"
+  ];
+
+  const state = { step: "cover", noAttempts: 0, readyNoAttempts: 0, slideIndex: 0, muted: false };
   const cardInner = document.getElementById("cardInner");
   const navFooter = document.getElementById("navFooter");
   const prevBtn = document.getElementById("prevBtn");
@@ -492,7 +497,7 @@
   const audioLabel = document.getElementById("audioLabel");
   const fxLayer = document.getElementById("fxLayer");
 
-  let audioCtx = null, melodyTimer = null, noteFloatTimer = null, fallBurstTimer = null, kissTimeout = null;
+  let audioCtx = null, melodyTimer = null, noteFloatTimer = null, fallBurstTimer = null, kissTimeout = null, replyStepTimeout = null;
 
   function ensureAudioContext() {
     if (state.muted) return null;
@@ -607,6 +612,7 @@
 
   function render() {
     if (kissTimeout) { clearTimeout(kissTimeout); kissTimeout = null; }
+    if (replyStepTimeout) { clearTimeout(replyStepTimeout); replyStepTimeout = null; }
 
     if (state.step === "cover") {
       applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
@@ -618,9 +624,14 @@
 
     if (state.step === "q1") {
       applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
-      pillCounter.textContent = "سؤال ١ من ٢"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
-      cardInner.innerHTML = `<span class="question-badge">سؤال ١ من ٢</span><p class="question-text">زينب تحبيني لو لا؟</p><div class="btn-row"><button class="btn btn-primary" id="q1Yes" type="button">إي أحبك ❤️</button><button class="btn btn-secondary" id="q1No" type="button">لا</button></div><div class="tease-msg" id="q1Tease"></div>`;
-      document.getElementById("q1Yes").addEventListener("click", () => { state.step = "q2"; render(); });
+      pillCounter.textContent = "سؤال ١ من ٣"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<span class="question-badge">سؤال ١ من ٣</span><p class="question-text">زينب تحبيني لو لا؟</p><div class="btn-row"><button class="btn btn-primary" id="q1Yes" type="button">إي أحبك ❤️</button><button class="btn btn-secondary" id="q1No" type="button">لا</button></div><div class="tease-msg" id="q1Tease"></div>`;
+      document.getElementById("q1Yes").addEventListener("click", () => {
+        const teaseEl = document.getElementById("q1Tease");
+        if (teaseEl) teaseEl.textContent = "اموت عليج ملكتييي";
+        triggerFallScatter(10, "kiss");
+        replyStepTimeout = setTimeout(() => { state.step = "q2"; render(); }, 1050);
+      });
       document.getElementById("q1No").addEventListener("click", () => {
         const teaseEl = document.getElementById("q1Tease");
         if (teaseEl) teaseEl.textContent = TEASE_MESSAGES[state.noAttempts++ % TEASE_MESSAGES.length];
@@ -630,11 +641,28 @@
 
     if (state.step === "q2") {
       applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
-      pillCounter.textContent = "سؤال ٢ من ٢"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
-      cardInner.innerHTML = `<span class="question-badge">سؤال ٢ من ٢</span><p class="question-text">تريدين بوسة؟</p><div class="btn-row"><button class="btn btn-primary" id="q2Yes" type="button">إي 💋</button><button class="btn btn-secondary" id="q2No" type="button">لا</button></div>`;
+      pillCounter.textContent = "سؤال ٢ من ٣"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<span class="question-badge">سؤال ٢ من ٣</span><p class="question-text">جاهززههه</p><div class="btn-row"><button class="btn btn-primary" id="q2Yes" type="button">إي</button><button class="btn btn-secondary" id="q2No" type="button">لا</button></div><div class="tease-msg" id="q2Tease"></div>`;
+      document.getElementById("q2Yes").addEventListener("click", () => {
+        const teaseEl = document.getElementById("q2Tease");
+        if (teaseEl) teaseEl.textContent = "احبج مولاتي جدن";
+        triggerFallScatter(12, "kiss");
+        replyStepTimeout = setTimeout(() => { state.step = "q3"; render(); }, 1050);
+      });
+      document.getElementById("q2No").addEventListener("click", () => {
+        const teaseEl = document.getElementById("q2Tease");
+        if (teaseEl) teaseEl.textContent = READY_TEASE_MESSAGES[state.readyNoAttempts++ % READY_TEASE_MESSAGES.length];
+      });
+      animateCardContent(); return;
+    }
+
+    if (state.step === "q3") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.textContent = "سؤال ٣ من ٣"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<span class="question-badge">سؤال ٣ من ٣</span><p class="question-text">تريدين بوسة؟</p><div class="btn-row"><button class="btn btn-primary" id="q3Yes" type="button">إي 💋</button><button class="btn btn-secondary" id="q3No" type="button">لا</button></div>`;
       const goKiss = () => { state.step = "kiss"; render(); };
-      document.getElementById("q2Yes").addEventListener("click", goKiss);
-      document.getElementById("q2No").addEventListener("click", goKiss);
+      document.getElementById("q3Yes").addEventListener("click", goKiss);
+      document.getElementById("q3No").addEventListener("click", goKiss);
       animateCardContent(); return;
     }
 
@@ -698,6 +726,3 @@
 </script>
 </body>
 </html>
-
-
-

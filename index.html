@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>إلى زينب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root {
+    --bg-a: #fdf6f8; --bg-b: #f7e6ec; --bg-c: #fceef2;
+    --card-bg: rgba(255, 252, 253, 0.94); --card-border: rgba(185, 92, 126, 0.24);
+    --ink: #2c1720; --ink-soft: #6f4858; --accent: #a63a63; --accent-2: #d47a9a;
+    --accent-soft: rgba(166, 58, 99, 0.10); --gold: #b88946;
+    --shadow: 0 22px 54px -16px rgba(96, 30, 56, 0.18), 0 4px 16px -4px rgba(96, 30, 56, 0.07);
+    --font-display: 'Aref Ruqaa', 'Amiri', serif;
+    --font-body: 'Amiri', 'Tajawal', serif;
+    --font-ui: 'Tajawal', sans-serif;
+  }
+  html, body {
+    width: 100%; height: 100dvh; overflow: hidden;
+    background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
+    color: var(--ink); font-family: var(--font-body);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  .ambient-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 46%),
+      radial-gradient(circle at 86% 82%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 48%);
+    transition: background 0.55s ease;
+  }
+  .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 25; }
+  .falling-item {
+    position: fixed; top: -64px; pointer-events: none;
+    will-change: transform, opacity; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
+  }
+  @keyframes fallSpin {
+    0% { transform: translate3d(0, -64px, 0) rotate(0deg) scale(0.92); opacity: 0; }
+    12% { opacity: 0.96; }
+    88% { opacity: 0.92; }
+    100% { transform: translate3d(var(--drift, 28px), calc(100dvh + 80px), 0) rotate(var(--rot, 240deg)) scale(1.04); opacity: 0; }
+  }
+  .app-shell {
+    position: relative; z-index: 10; width: 100%; height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) 14px;
+  }
+  .top-bar {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); left: 14px; right: 14px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 30; pointer-events: none;
+  }
+  .pill-counter {
+    pointer-events: auto; font-family: var(--font-ui); font-size: 0.78rem; font-weight: 500;
+    color: var(--ink-soft); background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border); padding: 5px 12px; border-radius: 999px;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .pill-counter.visible { opacity: 1; }
+  .audio-btn {
+    pointer-events: auto; display: none; align-items: center; gap: 6px;
+    font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; color: var(--accent);
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border); padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .audio-btn.active { display: inline-flex; }
+  .card-stage {
+    position: relative; width: 100%; max-width: 440px;
+    height: min(680px, calc(100dvh - 76px)); display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    position: relative; width: 100%; height: 100%; background: var(--card-bg);
+    border: 1.5px solid var(--card-border); border-radius: 28px; box-shadow: var(--shadow);
+    padding: 22px 20px 18px 20px; display: flex; flex-direction: column;
+    justify-content: space-between; overflow: hidden; transition: background 0.5s ease, border-color 0.5s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 7px; border-radius: 22px;
+    border: 1px dashed color-mix(in srgb, var(--accent) 26%, transparent); pointer-events: none; z-index: 1;
+  }
+  .corner-ornament {
+    position: absolute; width: 34px; height: 34px; pointer-events: none; z-index: 3; opacity: 0.78; color: var(--accent);
+  }
+  .corner-tl { top: 8px; left: 8px; transform: scaleX(-1); }
+  .corner-tr { top: 8px; right: 8px; }
+  .corner-bl { bottom: 8px; left: 8px; transform: scale(-1, -1); }
+  .corner-br { bottom: 8px; right: 8px; transform: scaleY(-1); }
+  .top-botanical {
+    position: relative; z-index: 4; display: flex; align-items: center; justify-content: center;
+    margin-top: -4px; margin-bottom: 4px; flex-shrink: 0;
+  }
+  .top-botanical svg { width: 124px; height: 54px; overflow: visible; }
+  .card-inner {
+    position: relative; z-index: 4; flex: 1; min-height: 0; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; padding: 2px 6px;
+  }
+  .card-inner.enter-anim { animation: cardFadeIn 0.24s ease-out both; }
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.988); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cover-title {
+    font-family: var(--font-display); font-size: clamp(2.2rem, 8.2vw, 2.9rem);
+    line-height: 1.35; color: var(--accent); margin-bottom: 10px;
+  }
+  .cover-sub {
+    font-family: var(--font-body); font-size: clamp(1.12rem, 4.3vw, 1.32rem);
+    color: var(--ink-soft); line-height: 1.7; max-width: 310px; margin: 0 auto 22px auto;
+  }
+  .question-badge {
+    font-family: var(--font-ui); font-size: 0.78rem; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); padding: 4px 14px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .question-text {
+    font-family: var(--font-body); font-size: clamp(1.38rem, 5.2vw, 1.72rem);
+    font-weight: 700; line-height: 1.65; color: var(--ink); margin-bottom: 22px; max-width: 340px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; max-width: 340px; }
+  .btn {
+    font-family: var(--font-ui); font-size: 1rem; font-weight: 700; border: none; border-radius: 18px;
+    padding: 13px 24px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 76%, var(--accent-2)));
+    color: #fff; min-width: 150px;
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.9); color: var(--ink); border: 1.5px solid var(--card-border); min-width: 120px;
+  }
+  .btn-royal {
+    background: linear-gradient(135deg, #8b1e4b, #c94b7b); color: #fff;
+    font-family: var(--font-display); font-size: clamp(1.25rem, 4.8vw, 1.52rem);
+    padding: 15px 28px; border-radius: 22px;
+  }
+  .tease-msg { margin-top: 14px; font-family: var(--font-body); font-size: 1.08rem; color: var(--accent); min-height: 28px; font-weight: 700; }
+  .kiss-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .flying-kiss { font-size: 4.4rem; line-height: 1; animation: kissPulse 1.1s ease-in-out infinite; }
+  @keyframes kissPulse {
+    0%, 100% { transform: scale(1) rotate(-4deg); }
+    50% { transform: scale(1.16) rotate(5deg); }
+  }
+  .kiss-caption { font-family: var(--font-display); font-size: 1.55rem; color: var(--accent); }
+  .slide-subject {
+    font-family: var(--font-display); font-size: clamp(1.08rem, 4vw, 1.28rem); color: var(--accent);
+    margin-bottom: 8px; padding-bottom: 5px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); width: fit-content; max-width: 100%;
+  }
+  .letter-text {
+    font-family: var(--font-body); font-size: clamp(1.14rem, 4.35vw, 1.36rem);
+    line-height: 1.78; color: var(--ink); white-space: pre-line; word-break: break-word; max-width: 100%;
+  }
+  .letter-text.en-quote {
+    direction: ltr; text-align: center; font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic; font-size: clamp(0.98rem, 3.75vw, 1.14rem); line-height: 1.65; color: #24151c;
+  }
+  .song-card {
+    width: 100%;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, #ffffff), color-mix(in srgb, var(--accent-2) 16%, #fff8fa));
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); border-radius: 20px;
+    padding: 12px 14px; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .song-top-row { display: flex; align-items: center; gap: 12px; width: 100%; justify-content: center; }
+  .vinyl-disc {
+    width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at center, var(--gold) 0 18%, #23141b 19% 44%, color-mix(in srgb, var(--accent) 70%, #1b0e14) 45% 47%, #23141b 48% 72%, color-mix(in srgb, var(--accent-2) 60%, #1b0e14) 73% 75%, #1b0e14 76% 100%);
+    animation: spinDisc 5s linear infinite;
+  }
+  @keyframes spinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .song-meta { text-align: right; flex: 1; min-width: 0; }
+  .song-artist { font-family: var(--font-display); font-size: 1.15rem; color: var(--accent); line-height: 1.3; }
+  .song-title { font-family: var(--font-ui); font-size: 0.84rem; color: var(--ink-soft); font-weight: 500; }
+  .eq-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 16px; }
+  .eq-bar { width: 3.5px; border-radius: 999px; background: var(--accent); animation: eqBounce 0.9s ease-in-out infinite alternate; }
+  .eq-bar:nth-child(1) { height: 7px; animation-delay: 0s; }
+  .eq-bar:nth-child(2) { height: 14px; animation-delay: 0.18s; }
+  .eq-bar:nth-child(3) { height: 10px; animation-delay: 0.34s; }
+  .eq-bar:nth-child(4) { height: 15px; animation-delay: 0.12s; }
+  .eq-bar:nth-child(5) { height: 8px; animation-delay: 0.28s; }
+  @keyframes eqBounce { from { transform: scaleY(0.45); opacity: 0.65; } to { transform: scaleY(1.1); opacity: 1; } }
+  .listen-link {
+    display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui);
+    font-size: 0.8rem; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    text-decoration: none; padding: 6px 14px; border-radius: 999px;
+  }
+  .nav-footer {
+    position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); flex-shrink: 0;
+  }
+  .nav-btn {
+    font-family: var(--font-ui); font-size: 0.92rem; font-weight: 700; padding: 10px 18px;
+    border-radius: 15px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.88);
+    color: var(--ink); cursor: pointer; touch-action: manipulation;
+  }
+  .nav-btn.next {
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, var(--accent-2)));
+    color: #fff; border: none;
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .page-indicator { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
+  .note-float { position: fixed; pointer-events: none; z-index: 26; font-size: 1.25rem; animation: noteRise 2.4s ease-out forwards; }
+  @keyframes noteRise {
+    0% { transform: translateY(0) scale(0.85) rotate(-8deg); opacity: 0; }
+    20% { opacity: 0.9; }
+    100% { transform: translateY(-110px) scale(1.15) rotate(12deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-glow"></div>
+<div class="fx-layer" id="fxLayer"></div>
+
+<div class="top-bar">
+  <div class="pill-counter" id="pillCounter"></div>
+  <button class="audio-btn" id="audioToggleBtn" type="button" aria-label="التحكم بالموسيقى">
+    <span id="audioIcon">🔊</span>
+    <span id="audioLabel">الموسيقى شغالة</span>
+  </button>
+</div>
+
+<main class="app-shell">
+  <section class="card-stage">
+    <article class="card" id="mainCard">
+      <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none">
+        <path d="M4 36 C4 14, 14 4, 36 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 36 C10 19, 19 10, 36 10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+        <circle cx="32" cy="8" r="2.5" fill="currentColor"/>
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none">
+        <path d="M4 36 C4 14, 14 4, 36 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 36 C10 19, 19 10, 36 10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+        <circle cx="32" cy="8" r="2.5" fill="currentColor"/>
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none">
+        <path d="M4 36 C4 14, 14 4, 36 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 36 C10 19, 19 10, 36 10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+        <circle cx="32" cy="8" r="2.5" fill="currentColor"/>
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none">
+        <path d="M4 36 C4 14, 14 4, 36 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 36 C10 19, 19 10, 36 10" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+        <circle cx="32" cy="8" r="2.5" fill="currentColor"/>
+      </svg>
+
+      <div class="top-botanical" aria-hidden="true">
+        <svg viewBox="0 0 140 60" fill="none">
+          <path d="M70 54 C52 44, 34 42, 16 48" stroke="#5a8f69" stroke-width="2" stroke-linecap="round"/>
+          <path d="M70 54 C88 44, 106 42, 124 48" stroke="#5a8f69" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="36" cy="43" rx="10" ry="5" transform="rotate(-18 36 43)" fill="#78b087"/>
+          <ellipse cx="104" cy="43" rx="10" ry="5" transform="rotate(18 104 43)" fill="#78b087"/>
+          <path d="M48 42 C44 26, 52 14, 56 12 C60 14, 68 26, 64 42 Z" fill="#e87a9d"/>
+          <path d="M76 42 C72 26, 80 14, 84 12 C88 14, 96 26, 92 42 Z" fill="#f094b2"/>
+          <circle cx="70" cy="24" r="11" fill="#d94f7c"/>
+          <circle cx="70" cy="24" r="6" fill="#f7b2c8"/>
+          <circle cx="70" cy="24" r="2.5" fill="#fff0f5"/>
+        </svg>
+      </div>
+
+      <div class="card-inner" id="cardInner"></div>
+
+      <div class="nav-footer" id="navFooter" style="display:none;">
+        <button class="nav-btn prev" id="prevBtn" type="button">السابق</button>
+        <span class="page-indicator" id="pageIndicator"></span>
+        <button class="nav-btn next" id="nextBtn" type="button">التالي</button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  const PALETTES = [
+    { bgA: "#fdf6f8", bgB: "#f7e6ec", bgC: "#fceef2", cardBg: "rgba(255, 252, 253, 0.95)", cardBorder: "rgba(185, 92, 126, 0.25)", ink: "#2c1720", inkSoft: "#6f4858", accent: "#a63a63", accent2: "#d47a9a", gold: "#b88946" },
+    { bgA: "#f6faf7", bgB: "#e5f1e8", bgC: "#eff7f1", cardBg: "rgba(252, 255, 253, 0.95)", cardBorder: "rgba(68, 128, 92, 0.24)", ink: "#16261d", inkSoft: "#456652", accent: "#2f7a52", accent2: "#72b590", gold: "#a8843e" },
+    { bgA: "#f8f5fc", bgB: "#ece4f7", bgC: "#f3eefa", cardBg: "rgba(254, 252, 255, 0.95)", cardBorder: "rgba(118, 78, 168, 0.24)", ink: "#221630", inkSoft: "#5d4778", accent: "#7342a8", accent2: "#a882d4", gold: "#b58948" },
+    { bgA: "#fdf8f2", bgB: "#f7ead9", bgC: "#fbf2e6", cardBg: "rgba(255, 253, 249, 0.95)", cardBorder: "rgba(168, 104, 46, 0.24)", ink: "#291b10", inkSoft: "#6e4e35", accent: "#a65c24", accent2: "#d9965b", gold: "#c2923c" },
+    { bgA: "#f3f8fc", bgB: "#e1eef8", bgC: "#ebf4fb", cardBg: "rgba(251, 254, 255, 0.95)", cardBorder: "rgba(56, 112, 158, 0.24)", ink: "#132230", inkSoft: "#3f617d", accent: "#2b6ca3", accent2: "#6ea6d4", gold: "#b08742" },
+    { bgA: "#fdf4f7", bgB: "#f8e0e8", bgC: "#fcebf0", cardBg: "rgba(255, 251, 253, 0.95)", cardBorder: "rgba(178, 56, 98, 0.26)", ink: "#2d141e", inkSoft: "#733f54", accent: "#b52d5c", accent2: "#e06d95", gold: "#bd8b40" },
+    { bgA: "#f9f6f2", bgB: "#efe7dc", bgC: "#f6f0e8", cardBg: "rgba(255, 254, 251, 0.95)", cardBorder: "rgba(130, 96, 62, 0.24)", ink: "#241b14", inkSoft: "#634e3e", accent: "#7d5636", accent2: "#b58b67", gold: "#b88946" }
+  ];
+
+  const SLIDES = [
+    {
+      subject: "وعدي الج بعيد ميلادج",
+      text: "راح اظل اكتب الج كل يوميه وراح تصير احلى رساله توصلج ان شاء الله بعيد ميلادج لان الكثير من المشاعر راح تصير بيه وهواي شغلات بيه"
+    },
+    {
+      subject: "كل عام وانتِ وردتي",
+      text: "كل عام وانتِ ورده وحياتي وعيوني كله زنوبه هذا الكلام ما يعبر عن الوصف بداخلي انتِ رافقتيني سنوات اكثر من هوايييي اشخاص اعرفهم وما شفت شغله منج تاذيني صح مرات تسوين شغلات تضوج بس ما تاذيني وادري سديتي حسابج يمكن جاي تمرين بظرف وحاله صعبه بس والله زينب اني يمج بكل وقت تحتاجيني اجي"
+    },
+    {
+      subject: "احساس قلبي من احجي وياج",
+      text: "والله كلش احبج وشكد اهيم بصورج ومن تنشرين تخبلين احب ملامحج حيل حتى احس كلمه احبج قليله احبج بكل حواسي وما املكه من عاطفه كياني الشخصي يتحول الى كيان ثاني من احجي وياج عيوني تبتسم واحس بالفتره الي احجي بيه وياج صدك احبج واحب الدنيا الي انتِ بيه"
+    },
+    {
+      subject: "صوتج وبصماتج وضحكتج",
+      text: "وجودج وحده وصوتج وسوالفج الي شكد ما تشوفيه تافهه وشكد تشويه عاديه اني اشوفه احلى كلام واذكري دائمًا احب اكون مستمع لكلامج مهما كان خاصه اذا بصمات بويه😋😋😋😋😋  وجودج والله يشفيني وهيج والله تنجعصين تخبلينننن صدك تخبليننننن"
+    },
+    {
+      subject: "المجرة اللي التفت حولها",
+      text: "انتِ المجره الي التفت حوله  روحي هسه تكولين هذا شبيه يبالغ هلكد ترا زينب ما تعرفين قيمتج يمي ابددددد ابددددد يعني ممكن تتصورين وتتخيلين بس قيمتج عندي اكثر مما تصورين بهواي انتِ زينوبهببههب غيررر"
+    },
+    {
+      subject: "مختلفة عن الكل",
+      text: "احلى شيء بحياتي من عرفتج دائمًا جنتي مختلفه عن الكل بعيني وللان مختلفه تكدرين تخليني مودي يتغير ١٨٠ درجه مجرد كلمه منج وسالفه منج يابه شكد لطيفه فديتجج واتمنى من كل كلبي تخلصين من النعال لان انتِ تستحتقين كلشي زين يجيج وكلش احبج واتمنى من صدك الخير يبقى محيط بيج لان انتِ جنتي الخير بحياتي زينب"
+    },
+    {
+      subject: "الشيء المحفور بالروح",
+      text: "مرات اتسال شلون ممكن شخص واحد بيه كل هذا الحب والراحه والامان وشلون يكدر يكون بمثابه كل الاصدقاء والاحبه ويكون شخص عزيز كلش على كلبك وهو ممكن ما يدري حتى انتِ الشيء الوحيد الي راح يكون محفور بكلبي وروحي للابد داعنيها من صدك واعني كل كلامي ولا تشوف كلامي هذا مشاعر مؤقته او شغله وقتيه او داوجهه لافضل اصدقائي انتِ زينب كلمه احبج كلش قليله بحقج"
+    },
+    {
+      subject: "شفرة جينية واعتذار البدايات",
+      text: "اني ما حبيتج لفتره علاقتنا وعلى كد وجودنه واذا انتهى كلشي بيه راح يتوقف مشاعري الج ؟  اني احسج انتِ اصلاً صرتي شفره جينيه بوعي روحي لو مرت سنوات وتغير العالم كله حتبقين الحقيقه الوحيده بكلبي هواي اتمنى يجمعنه لقائج بس اعرف كلش مستحيل بس الامنيه تبقى امنيه ، هواي عندي كلام الج دائمًا اريد جنت اريد اكوله واعتذرلج عن الفتره الي جانت بالبدايات  اعرف مرت وراحت  بس دائمًا من اذكرها اندم حيل اخطات حيل وهسه ادرك خطي اني ابعدت عن ورده حياتي بنفسي بهذيج الفتره كل عام وانتِ وردتي وحياتي وعمري كله"
+    },
+    {
+      subject: "ضوء عالمي وتفاصيلي",
+      text: "زينب انتِ ما جنتي مجرد انسانه حجيت وياه وبس انتِ ضويتي عالمي انتِ جنتي تاثير فعلي الي طلعني من هواي هموم وحزن وضيقه مجرد اسولف  كلمه او صوره منج تغير ايامي كله انتِ الضوه الي خله كل تفصيله بحياتي اله معنى وجمال يتضاعف بس لان انتِ موجوده  يعني والله وجودج وحده هواي يسوي شغلات وهيجي اكزكزك من احجي وياج والله احبج"
+    },
+    {
+      subject: "من شنو ابدي احجي",
+      text: "من شنو ابدي احجي"
+    },
+    {
+      subject: "حروف اللغة وطمأنينة الصوت",
+      text: "الثمانية وعشرين  حرف باللغة العربية وآلاف الكلمات المعبرة عن الحب محتوصل لشعوري ولا لحبي اللي يتملكج ، سماع أذني لصوتج وحده يخليني بأعلى مراحل الطمانينه والراحة ، شكو هرمون مسؤول عن المشاعر الحلوة ينفرز وياج زينبتي  حرفيًا ولله هاي راح تظل  ذكرى حلوة حيل مختزنتها ذاكرتي من جنتي موجود بحياتي وتحبيني💕"
+    },
+    {
+      subject: "مرحلة خاصة بيج وحدج",
+      text: "اكو مراحل بالحب \nالي هنه الحب يليه العشق وبعدهن الهيام وبعد الهيام الضياع \nويكولون الضياع هو اشد حالات الحب من بينهم كلهم\n\nاما اني ف انتِ مرحله خاصه مكونها انتِ، تعبرهن واقواهن خلي احجيلج اني شكد محظوظ بيج ، زينب الاشخاص اليمج مستحيل يدركون شنو انتِ وشنو الي كاعد عايش وياهم ، اتمنى لو اكعد كعده وياج بس اكعد واكابل وجهج راح اتمعن بهندسه الخالق بوجهج واتامل كلشي بيج وشلون كلشي بيج يخبللل وهيجي كل حته من وجهج تذوب تدوبوببو تذبوني راح اباوع لعيونج الحلوات العسليات  الي منهن احس روحي متصله بروحج"
+    },
+    {
+      subject: "فخور بقوتج ومستقبلج",
+      text: "فخور كلش بيج، اذكر هواي ايام لو احد مر بنفس المواقف والظروف الي صارت بيج ممكن يسوي شيء بنفسه مجرد اعادتج لهاي المرجله التعيسه لازم شخص قوي يلا يكدر يسويه والله انتِ انسانه وراج مستقبل كلش حلو وراح اظل دومي فخور بيج وفخور انو انتِ ما جاي تستسلمين وانتِ تكدرين تصنعين ال prime مال زينب احبج حيل هواي"
+    },
+    {
+      subject: "همومج من همي",
+      text: "زينب اذا صادف بيوم ، ابتدى ظن منج انو انتِ ثكيله عليه او عندج هموم وتريدين تحجيهن لاحد واجاج هيج ظن حزعل منج\nلان\nبكلبي مكانج ، ويتسع لهمومج وجروحج الى جانب فرحج هم همج من همي ، الانسانه الوحيده الي مجرد ما تمر ببالي روحي ترجع لجسمي وياج احس احاسيسي تتضاعف \nتخليني احس، واحب ، واشعر تسترد عاطفتي وعافيتي الي شيء ينطي الوان بورقه بيضه هاي انتِ شكرًا لكل لحظه موجوده بيه انتِ"
+    },
+    {
+      subject: "إهداء الأغاني — عمرو دياب",
+      text: "راح اهديلج  مقطوعه من كل اغنيه\n\n\" كنت اول كل حاجه بتجري ليا كنت اول روح بتلمس حاجه فيا\" عمرو دياب",
+      song: {
+        artist: "عمرو دياب",
+        title: "كنت أول كل حاجة",
+        searchQuery: "عمرو دياب كنت اول كل حاجة",
+        notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63]
+      }
+    },
+    {
+      subject: "إهداء الأغاني — أم كلثوم",
+      text: "ام كلثوم- انت عمري\n\" قبل ما تشوفك عينيا، عُمري ضايع،يحسبوه ازاي عليا، انت عُمري\"",
+      song: {
+        artist: "أم كلثوم",
+        title: "أنت عمري",
+        searchQuery: "ام كلثوم انت عمري",
+        notes: [293.66, 349.23, 440.00, 523.25, 440.00, 349.23]
+      }
+    },
+    {
+      subject: "إهداء الأغاني — عبدالمجيد عبدالله",
+      text: "و عبدالمجيد عبدالله -تتنفسك دنياي- \n\" مو بس احبك انا تتنفسك دنياي\"",
+      song: {
+        artist: "عبدالمجيد عبدالله",
+        title: "تتنفسك دنياي",
+        searchQuery: "عبدالمجيد عبدالله تتنفسك دنياي",
+        notes: [246.94, 311.13, 369.99, 466.16, 369.99, 311.13]
+      }
+    },
+    {
+      subject: "إهداء الأغاني — أحمد المصلاوي",
+      text: "واكيد هاي الاغنيه مستحيل ما تنحط \nاحمد المصلاوي - حنيت-\n\"اسالني مره عني شكد احبك واسمععع انت الرددد \"( اموت عليج)",
+      song: {
+        artist: "أحمد المصلاوي",
+        title: "حنيت",
+        searchQuery: "احمد المصلاوي حنيت",
+        notes: [277.18, 329.63, 415.30, 554.37, 415.30, 329.63]
+      }
+    },
+    {
+      subject: "إهداء الأغاني — حسام الرسام",
+      text: "حسام الرسام - وداعت امي-\nهاي كل كلماته اهداء الج خاصه \" شكد زعلنههه شكد رضينه شكد تعاتبنه وحجينههههه ما فرك عنك حنينيني كلبي ابد ما كلي انسى شما حصل بينك وبيني\"",
+      song: {
+        artist: "حسام الرسام",
+        title: "وداعت أمي",
+        searchQuery: "حسام الرسام وداعت امي",
+        notes: [261.63, 311.13, 392.00, 466.16, 392.00, 311.13]
+      }
+    },
+    {
+      subject: "إهداء الأغاني — حسين نعمة",
+      text: "واكيد اذا نذكر هذني الاغاني ف لازم نذكر\nحسين نعمه - يا قمر-\n\"يا گمر عندي حبيبه احلى من كل البنات من طبع دجله وفاها عيونها بلوننن
+    {
+      subject: "عمق وفائض المشاعر",
+      text: "ماكول اني لهنا اكتفيت من اهداء مشاعري الج بمحرد كم اغنيه اكيد لا ، كلتلج من البدايه راح احاول اوصل للعمق والدقه بمشاعري زينب احبج كلش هواي احبج فعلياً مشاعري كلش فائضه وياج وانتِ اول انسان حبيته وعلمتيني الحب وخلتيني افهم الحب ومعناه"
+    },
+    {
+      subject: "أعمق وأكبر من أي تسمية",
+      text: "اعشقج والله، ما اعتبرج صديقه، ولا مره شفتج ك اخت او صديقه لو مجرد اصدقاء ومن ضمن هاي التفاهات اذا كلت عن علاقتنا احنه ، خصوصاً انتِ مستحيل اكول علينه جنه بس اصدقاء او انتِ مجرد صديقه واذا كلت ف جاي اجذب، ومستحيل اجذب بهاي الشغله ما احب اجذب بمشاعري اني ،+ ويعني ليش جاي ابسط واختصر علاقتنا بهل سهوله؟ انتِ اكثر من صديقه واكثر من حبيبه يعني كلش علاقتنا اعمق واكبر من هيج"
+    },
+    {
+      subject: "الغيرة والخوف من الفراق",
+      text: "ما اعتقد راح تلكين شخص راح يحبج بمقدار حبي الج ولا يوصل يمه ابد،اتمنى لو جنت وياج بعيدًا عن سوالف الدنيا والبشر التعبانه اتمنى الزم ايدج، امنياتي شيء حاصل وطبيعي يم غيري للاسف وكلش اغار عليج يعني شوكت تحسين انوب تكلي راسلني وغلط عليه وهاي وتريد اكلله اي عفيه حظرتيه لا والله، نعل احسن،\n\nاكره فكرة انو ممكن تكونين لغيري ، وهو روتينه اليومي يكون جان شي حيل اتمناه، يجمعكم زواج بالدين و بالقانون\nهي الفكرة تأذي بمجرد إذا خطرت واجت على البال\nمن افكر هيجي تجي على بالي أغنية  الدنيا مو زينه اكو مقطوعه خصيصه \" واذا صارت صُدك فركَة، بيَّ النفس ما تلكه\"",
+      song: {
+        artist: "الدنيا مو زينة",
+        title: "وإذا صارت صُدك فركَة",
+        searchQuery: "الدنيا مو زينة واذا صارت صدك فركة",
+        notes: [220.00, 261.63, 329.63, 392.00, 329.63, 261.63]
+      }
+    },
+    {
+      subject: "أمنيتي الدائمة لسعادتج",
+      text: "حرامات مالي فعلا مكانه جدية بحياتج أتمنى تدركين من صدك   كمية الحب الهواي اللي متملكني نحوج ، وانو ماكول هالشي عبطا او علمود معايده  ، داكتب عن مكانتج بكلبي ، احبج حيل هواي لطالما جنتي الشخص الصحيح بس اكو هواي عوائق لهذا الشيء ، اتمنى تشوفين الخير بحياتج حتى إذا ما جنت موجود بيها ، اريد دائما بكوني متاكد انو انتِ سعيده ومرتاحه كفاية ، بعيد ميلادج ماكدر اقدم الج  غير الكلمات، اتمنى لو اكدر اسوي واقدملج اكثر💔😞"
+    },
+    {
+      subject: "شمعتي وأثرج الحلو",
+      text: "يا شمعتي اللي انارت دربي وعُمري كُله بلا استثناء، حتبقى روحي متنورة بسببج،\nشكد حلو أثرج"
+    },
+    {
+      subject: "بوح بالفصحى لزينبتي",
+      text: "لازم اغير شويه للفصحى  علمود اعبر الج حتى بالفصحى\n\nإلى مَن سَلّبت قَلِبِي ومَلَكته إلى حَبيبتي وَزينبتي ،\nلم يكُن انطفاءُ العالم يعنيني، حتى أضئتي  زوايا الرُّوح فكنتي المفصل الاستثنائيَّ بين تعبٍ مضى وأمان استقرَّ في صدري، لم تكن مجرَّد عاطفةٍ مرَّت كغيرها، بل كُنتَي إعادةَ تكوينٍ لكُلِّ تفصيلةٍ بي، حتى غدوتي الاستثناءَ الوحيدَ الذي لا أكتفي به، بل أكتفي به عن كُلِّ شَيْء\nكُلُّ عامٍ وأنتِ الحقيقةُ الصادقةُ وسط كُلِّ هذا الزّحام، الضّوءُ الذي لا يرتدُّ، واليدُ خفيَةُ التي تُرمّمُ أثَرَ الأيّام أتطلَّعُ لرُؤيتج دائماً في القِمّة ❤️❤️❤️ \nكل عام وانتِ كل كياني وسكن روحي واعظم اللطاف الي انهدت هذا  العمر"
+    },
+    {
+      subject: "مشاعر حاضرة بلا تكلف",
+      text: "هاي الكلمات بالفصحى وحاولت اختصرها بس كلها قليله بحقج همين اتمنى تدركين وتعرفين وتفهمين من صدك بكوني احبج وابقى احبج دائمًا مهما صار ومهما اختلف وشمهما جنت وياج مشاعري  جبيره نحوج ما اعتقد اكو شيء ممكن يهزه لو يخليها اقل ابدًا واتمنى تعرفين همين كلامي الي جاي اكتبه اني ما طولت بيه، شخص نفسج من يجي ببالي تجي الالاف الكلمات والاحاسيس والمشاعر تطلع بنفس الوكت وبهاي رسالتي اني مجرد جاي احاول اكتبه بشكل سلس نوعًا ما, شايفه من تكليلي كلام حلو اظل لاطش بيه كل يوميه ارجع للرساله الي فرحتيني بيها وينعاد نفس الشعور"
+    },
+    {
+      subject: "صدفة غيرت وعيي",
+      text: "شكرًا الج لان رديتي على ال انجب مالت بهذاك اليوم مجنت اعتقد مراسله عشوائيه راح يحوله لافضل شخص التقي بيه بحياتي واحبه ، اكو حب يخلينا نحب شخص، كشخص عابر دون تميز عنده، وااني ابد ما حسيت بشيء قوي ودافع عاطفي وحب تملك لاي انسان دخل بحياتي صدقاً \nواكو حب الي هو حبي الج يغير التركيبه الوعي الداخليه بعمرج ما جنتي عابره بالنسبه الي جنتي شيء كلش مختلف عن غيره"
+    },
+    {
+      subject: "حين ينهار منطق الوقت يمج",
+      text: "جاي اتسائل عن منطق الوقت تدرين منطق الوقت كله ينهار يمج احجي وياج لساعات وما احس بنفسي المنطق كله ينهار يمج الساعه الي احاجيج بيه  ما تخضع للقوانين الفيزيائيه  كل ثانيه وياج تعادل عمرًا كاملًا من السكينة وجودج هو المنطقه\nالوحيدة المريحة بهذا الكون  اللي ما احس بيها بالفوضى والقلق والى اخره"
+    },
+    {
+      subject: "حقيقة تتجاوز اللغة",
+      text: "كمت ابطل ابحث عن إثباتات او مفردات\nجديدة، حتى اوصفج واوصف اللي بينّا،\nالكلمات اداة قاصرة صُنعت للتواصل\nالعادي، وما احسه اني نحوج يتجاوز وظيفة اللغة \nاني مُمتن لكل ظرف وصدفة ، ولكل جزيئة بهالكون ساهمت انو تجيبج\nلطريقي ،انتِ الحقيقة الوحيدة اللي\nماحتاج أثبتها لنفسي او لاحد، لان هيّ شي معروض وبوضوح وبكل نبضة ، وفكرة ، وكل لحظة استنشق بيها جمال\nوجودج اويلي,  لا تحاولين بيوم تشككيني بحبج او تكولين متحبني وانما فقط تتونس وياي او من غير هالشغلات، هذا الشيء  ما احبه  التشكيك بيه أبد ، لان هو اكثر شي عندي يقين فعلي بيه، واني متاكد منه حرفيا"
+    },
+    {
+      subject: "كل ذكرى إلها زاويتها الخاصة",
+      text: "وتدرين شنو؟ رغم إنو رسالتي صارت شبه طويلة، بعدني من أخلصها أحس أكدر أفتح موضوع جديد، وأحجي عنج أكثر، مو لأنو أريد أكرر نفس الكلام، وإنما لأنو\nكل ذكرى إلها معنى مختلف، وكل شعور\nإله زاويته الخاصة، وكل مرة أتاملج بفكري أكتشف شي ما كلتُه من قبل أحبج  ، هواي، وحيل، ومن كل كلبي وكل عام وأنتِ بخير، يا أجمل صدفة صارت بحياتي"
+    },
+    {
+      subject: "عمر كامل من التفاصيل والطبيعة",
+      text: "شلون أكدر أختصر كُل هالمحبّة بسطور، وهي بكلبي مو سطور، هي عمر كامل من الشعور، عمر كامل من التفاصيل اللي صارت إلها قيمة بسببج انتِ زينب\nكلمة عابرة منج تبقى بذاكرتي چنها انحجت إليّ حتى تبقى ، وضحكة أسمعها منج تظلّ تتردّد بكلبي حتى بعد ما ينتهي الحجي بيناتنه ، أحبّج بطريقة ما تحتاج منج  تسوين  شي استثنائي حتى أحس بيها، مرات كل اللي أحتاجه هو إنّج تكونين إنتِ، على طبيعتج، تحجيلي عن يومج وشكد تعبج السادس  عيني انتِ"
+    },
+    {
+      subject: "الخطاب الذي يختصر الشعور",
+      text: "اكو خطاب انكال بلعبه معروفه جان شيء كلش معبر وهو مكتوب بالنص التالي"
+    },
+    {
+      subject: "The Speech",
+      isEnglish: true,
+      text: "\"When I met her, something changed inside of me. My world was full of color and light. It was like I had opened my eyes for the first time. I felt warm. I felt complete. I felt alive.\nShe is my escape from the cold, gray, empty world I've been trapped in. She is the one I've been waiting for, the person I want to spend the rest of my life with.\""
+    },
+    {
+      subject: "ختام الرسالة وأجمل تمنياتي",
+      text: "ف بنهايه الرساله اتمنى تشوفين اللي يستحقج وتستاهلين انسان فعلا بجمالج،\nبيوم ميلادج الكلمات متوصل لوصف\nمقدارية فرحي بوجودج\nشكرا لوجودج وياي وشكراً لان احبج\nحيل\nوكُل عام وانتِ بخير سينبات💕😞"
+    }
+  ];
+  const TEASE_MESSAGES = [
+    "شوف المكر.. ماكو هروب من الحب 😉",
+    "دوس (إي) وخلينا نكمل القصة يا حلوة 💕",
+    "الزر ينحاش بس قلبي ثابت يمج 😂❤️"
+  ];
+
+  const state = { step: "cover", noAttempts: 0, slideIndex: 0, muted: false };
+  const cardInner = document.getElementById("cardInner");
+  const navFooter = document.getElementById("navFooter");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const pageIndicator = document.getElementById("pageIndicator");
+  const pillCounter = document.getElementById("pillCounter");
+  const audioToggleBtn = document.getElementById("audioToggleBtn");
+  const audioIcon = document.getElementById("audioIcon");
+  const audioLabel = document.getElementById("audioLabel");
+  const fxLayer = document.getElementById("fxLayer");
+
+  let audioCtx = null, melodyTimer = null, noteFloatTimer = null, fallBurstTimer = null, kissTimeout = null;
+
+  function ensureAudioContext() {
+    if (state.muted) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playSoftNote(freq, duration = 0.55) {
+    if (state.muted) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (_) {}
+  }
+
+  function stopSongAudio() {
+    if (melodyTimer) { clearInterval(melodyTimer); melodyTimer = null; }
+    if (noteFloatTimer) { clearInterval(noteFloatTimer); noteFloatTimer = null; }
+  }
+
+  function syncSongAudio(slide) {
+    stopSongAudio();
+    const isSongSlide = state.step === "letter" && slide && slide.song;
+    audioToggleBtn.classList.toggle("active", Boolean(isSongSlide));
+    if (!isSongSlide || state.muted) return;
+    const notes = slide.song.notes || [261.63, 329.63, 392.00, 493.88];
+    let idx = 0;
+    playSoftNote(notes[0], 0.65);
+    idx = 1;
+    melodyTimer = setInterval(() => {
+      if (state.muted || state.step !== "letter") { stopSongAudio(); return; }
+      playSoftNote(notes[idx % notes.length], 0.65);
+      idx++;
+    }, 680);
+    noteFloatTimer = setInterval(() => {
+      if (state.muted || state.step !== "letter") return;
+      spawnFloatingNote();
+    }, 1100);
+  }
+
+  function spawnFloatingNote() {
+    const glyphs = ["♪", "♫", "🎵", "🎶"];
+    const el = document.createElement("span");
+    el.className = "note-float";
+    el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    el.style.left = (18 + Math.random() * 64) + "%";
+    el.style.bottom = (18 + Math.random() * 24) + "%";
+    el.style.color = Math.random() > 0.5 ? "var(--accent)" : "var(--gold)";
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 2450);
+  }
+
+  function triggerFallScatter(count = 16, mode = "mixed") {
+    const emojis = mode === "kiss" ? ["💋", "😘", "💕", "💖"] : ["🌸", "🌷", "🌹", "💋", "🌺", "💐", "💕"];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.className = "falling-item";
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const left = Math.random() * 92 + 4;
+      const size = (1.15 + Math.random() * 1.1).toFixed(2);
+      const dur = (2.1 + Math.random() * 1.6).toFixed(2);
+      const delay = (Math.random() * 0.45).toFixed(2);
+      const drift = ((Math.random() - 0.5) * 90).toFixed(0) + "px";
+      const rot = ((Math.random() - 0.5) * 440).toFixed(0) + "deg";
+      el.style.left = left + "%";
+      el.style.fontSize = size + "rem";
+      el.style.setProperty("--drift", drift);
+      el.style.setProperty("--rot", rot);
+      el.style.animation = `fallSpin ${dur}s cubic-bezier(0.22, 0.72, 0.36, 1) ${delay}s forwards`;
+      fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), (parseFloat(dur) + parseFloat(delay) + 0.15) * 1000);
+    }
+  }
+
+  function startBetweenSlideScatter() {
+    clearTimeout(fallBurstTimer);
+    triggerFallScatter(14, "mixed");
+    fallBurstTimer = setTimeout(() => triggerFallScatter(10, "mixed"), 320);
+  }
+
+  function applyPaletteForSlide(index) {
+    const p = PALETTES[Math.floor(index / 6) % PALETTES.length];
+    const root = document.documentElement.style;
+    root.setProperty("--bg-a", p.bgA); root.setProperty("--bg-b", p.bgB); root.setProperty("--bg-c", p.bgC);
+    root.setProperty("--card-bg", p.cardBg); root.setProperty("--card-border", p.cardBorder);
+    root.setProperty("--ink", p.ink); root.setProperty("--ink-soft", p.inkSoft);
+    root.setProperty("--accent", p.accent); root.setProperty("--accent-2", p.accent2); root.setProperty("--gold", p.gold);
+  }
+
+  function animateCardContent() {
+    cardInner.classList.remove("enter-anim");
+    void cardInner.offsetWidth;
+    cardInner.classList.add("enter-anim");
+  }
+
+  function render() {
+    if (kissTimeout) { clearTimeout(kissTimeout); kissTimeout = null; }
+
+    if (state.step === "cover") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.classList.remove("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<h1 class="cover-title">إلى زينب</h1><p class="cover-sub">رسالة مكتوبة من القلب ومليانة مشاعر وأغاني خاصة الج</p><button class="btn btn-primary" id="startBtn" type="button">ابدئي</button>`;
+      document.getElementById("startBtn").addEventListener("click", () => { state.step = "q1"; render(); });
+      animateCardContent(); return;
+    }
+
+    if (state.step === "q1") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.textContent = "سؤال ١ من ٢"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<span class="question-badge">سؤال ١ من ٢</span><p class="question-text">زينب تحبيني لو لا؟</p><div class="btn-row"><button class="btn btn-primary" id="q1Yes" type="button">إي أحبك ❤️</button><button class="btn btn-secondary" id="q1No" type="button">لا</button></div><div class="tease-msg" id="q1Tease"></div>`;
+      document.getElementById("q1Yes").addEventListener("click", () => { state.step = "q2"; render(); });
+      document.getElementById("q1No").addEventListener("click", () => {
+        const teaseEl = document.getElementById("q1Tease");
+        if (teaseEl) teaseEl.textContent = TEASE_MESSAGES[state.noAttempts++ % TEASE_MESSAGES.length];
+      });
+      animateCardContent(); return;
+    }
+
+    if (state.step === "q2") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.textContent = "سؤال ٢ من ٢"; pillCounter.classList.add("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<span class="question-badge">سؤال ٢ من ٢</span><p class="question-text">تريدين بوسة؟</p><div class="btn-row"><button class="btn btn-primary" id="q2Yes" type="button">إي 💋</button><button class="btn btn-secondary" id="q2No" type="button">لا</button></div>`;
+      const goKiss = () => { state.step = "kiss"; render(); };
+      document.getElementById("q2Yes").addEventListener("click", goKiss);
+      document.getElementById("q2No").addEventListener("click", goKiss);
+      animateCardContent(); return;
+    }
+
+    if (state.step === "kiss") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.classList.remove("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<div class="kiss-stage"><div class="flying-kiss">💋</div><div class="kiss-caption">أحلى بوسة طايرة لزينب</div></div>`;
+      triggerFallScatter(18, "kiss"); animateCardContent();
+      kissTimeout = setTimeout(() => { state.step = "pre_letter"; render(); }, 1250);
+      return;
+    }
+
+    if (state.step === "pre_letter") {
+      applyPaletteForSlide(0); stopSongAudio(); audioToggleBtn.classList.remove("active");
+      pillCounter.classList.remove("visible"); navFooter.style.display = "none";
+      cardInner.innerHTML = `<p class="cover-sub" style="margin-bottom: 18px;">هسه صار الوقت المناسب تفتحين قلبج وتقرين كل كلمة انكتبت الج</p><button class="btn btn-royal" id="openLetterBtn" type="button">اقري الرساله مولاتي 💋</button>`;
+      document.getElementById("openLetterBtn").addEventListener("click", () => {
+        state.step = "letter"; state.slideIndex = 0; startBetweenSlideScatter(); render();
+      });
+      animateCardContent(); return;
+    }
+
+    if (state.step === "letter") {
+      const total = SLIDES.length;
+      state.slideIndex = Math.max(0, Math.min(total - 1, state.slideIndex));
+      const slide = SLIDES[state.slideIndex];
+      applyPaletteForSlide(state.slideIndex);
+      pillCounter.textContent = `الرسالة • ${state.slideIndex + 1} / ${total}`;
+      pillCounter.classList.add("visible"); navFooter.style.display = "flex";
+      prevBtn.disabled = state.slideIndex === 0; nextBtn.disabled = state.slideIndex === total - 1;
+      pageIndicator.textContent = `${state.slideIndex + 1} من ${total}`;
+
+      let songBlockHtml = "";
+      if (slide.song) {
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(slide.song.searchQuery)}`;
+        songBlockHtml = `<div class="song-card"><div class="song-top-row"><div class="vinyl-disc" aria-hidden="true"></div><div class="song-meta"><div class="song-artist">${slide.song.artist}</div><div class="song-title">${slide.song.title}</div></div><div class="eq-bars" aria-hidden="true"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div></div><a class="listen-link" href="${ytUrl}" target="_blank" rel="noopener noreferrer">اسمعي الأغنية 🎵</a></div>`;
+      }
+
+      cardInner.innerHTML = `<div class="slide-subject">${slide.subject}</div>${songBlockHtml}<div class="${slide.isEnglish ? "letter-text en-quote" : "letter-text"}">${slide.text}</div>`;
+      const listenAnchor = cardInner.querySelector(".listen-link");
+      if (listenAnchor) listenAnchor.addEventListener("click", stopSongAudio);
+      syncSongAudio(slide); animateCardContent();
+    }
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (state.step === "letter" && state.slideIndex > 0) { state.slideIndex--; startBetweenSlideScatter(); render(); }
+  });
+  nextBtn.addEventListener("click", () => {
+    if (state.step === "letter" && state.slideIndex < SLIDES.length - 1) { state.slideIndex++; startBetweenSlideScatter(); render(); }
+  });
+  audioToggleBtn.addEventListener("click", () => {
+    state.muted = !state.muted;
+    audioIcon.textContent = state.muted ? "🔇" : "🔊";
+    audioLabel.textContent = state.muted ? "الموسيقى مكتومة" : "الموسيقى شغالة";
+    if (state.step === "letter") syncSongAudio(SLIDES[state.slideIndex]);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

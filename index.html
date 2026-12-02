@@ -101,6 +101,7 @@
   .card-inner {
     position: relative; z-index: 4; flex: 1; min-height: 0; display: flex; flex-direction: column;
     justify-content: center; align-items: center; text-align: center; padding: 2px 6px;
+    overflow-y: auto;
   }
   .card-inner.enter-anim { animation: cardFadeIn 0.24s ease-out both; }
   @keyframes cardFadeIn {
@@ -276,7 +277,6 @@
     </article>
   </section>
 </main>
-
 <script>
 (function () {
   const PALETTES = [
@@ -398,7 +398,14 @@
     },
     {
       subject: "إهداء الأغاني — حسين نعمة",
-      text: "واكيد اذا نذكر هذني الاغاني ف لازم نذكر\nحسين نعمه - يا قمر-\n\"يا گمر عندي حبيبه احلى من كل البنات من طبع دجله وفاها عيونها بلوننن
+      text: "واكيد اذا نذكر هذني الاغاني ف لازم نذكر\nحسين نعمه - يا قمر-\n\"يا گمر عندي حبيبه احلى من كل البنات من طبع دجله وفاها عيونها بلوننن\"",
+      song: {
+        artist: "حسين نعمة",
+        title: "يا قمر",
+        searchQuery: "حسين نعمه يا قمر",
+        notes: [261.63, 329.63, 392.00, 440.00, 392.00, 329.63]
+      }
+    },
     {
       subject: "عمق وفائض المشاعر",
       text: "ماكول اني لهنا اكتفيت من اهداء مشاعري الج بمحرد كم اغنيه اكيد لا ، كلتلج من البدايه راح احاول اوصل للعمق والدقه بمشاعري زينب احبج كلش هواي احبج فعلياً مشاعري كلش فائضه وياج وانتِ اول انسان حبيته وعلمتيني الحب وخلتيني افهم الحب ومعناه"
@@ -691,3 +698,6 @@
 </script>
 </body>
 </html>
+
+
+
